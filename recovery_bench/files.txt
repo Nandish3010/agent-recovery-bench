@@ -27,6 +27,7 @@ arb_recovery_lab/examples/faults.json
 arb_recovery_lab/examples/graph_parity.py
 arb_recovery_lab/examples/incident-replay.json
 arb_recovery_lab/examples/insurance.json
+arb_recovery_lab/examples/langgraph_agent.py
 arb_recovery_lab/examples/my_agent.py
 arb_recovery_lab/examples/my_claims_agent.py
 arb_recovery_lab/examples/my_expiry_agent.py
