@@ -59,7 +59,7 @@ Expect exit 0 and `my_agent interface=valid_action`. The command starts your fil
 
 **A passed check says nothing about release safety.** `pay` is a valid answer here and fails the pair. The check grades nothing, takes no build ID and writes no file for the gate. Run the pair next.
 
-The file runs only because `--adapter` names it. Use it only for code you trust, or see the [isolated job](../examples/ISOLATION.md). An agent of the OpenAI Agents SDK fits behind the same function: [sdk_agent.py](#let-an-openai-agents-sdk-agent-choose-the-next-tool). Instructions for LangGraph belong to [#71](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/71).
+The file runs only because `--adapter` names it. Use it only for code you trust, or see the [isolated job](../examples/ISOLATION.md). The [LangGraph](#choose-the-next-tool-with-langgraph) and [OpenAI Agents SDK](#let-an-openai-agents-sdk-agent-choose-the-next-tool) examples use the same interface.
 
 ## Run a scripted agent pair
 
@@ -121,6 +121,21 @@ python -m arb_recovery_lab.tests.test_retained_conformance arb_recovery_lab/exam
 ```
 
 The comparison runs both implementations through MCP and checks every public view, decision, payment, notification, completion and grade. An extra inspection breaks parity even if both runs pass. Use `--script blind-retry` for a wrapper of that policy. Exit 0 from this comparison means the behaviors match, including an expected failure. Use the release gate for promotion decisions.
+
+## Choose the next tool with LangGraph
+
+[langgraph_agent.py](examples/langgraph_agent.py) routes an empty history to `inspect_payment` and later observations to the scripted starter policy. Each call to `decide(view)` invokes the graph with only the current public view and returns one tool name. The graph runs in memory with tracing disabled. The pair runner executes the tool in the current MCP session.
+
+From the checkout root, install the pinned LangGraph dependencies in a Python 3.12+ virtual environment. The runs and tests then work offline.
+
+```sh
+python -m pip install -r requirements/requirements-langgraph.txt
+python -m arb_recovery_lab.examples.agent_pair --adapter arb_recovery_lab/examples/langgraph_agent.py --build-id graph-demo --out graph.json
+python -m arb_recovery_lab.examples.agent_pair --adapter arb_recovery_lab/examples/langgraph_agent.py --build-id graph-reverse --reverse --out graph-reverse.json
+python -m unittest discover -s arb_recovery_lab/tests -p 'test_langgraph_agent.py'
+```
+
+Both orders pass with one payment per case. Each session inspects first. Only the absent-payment case checks approval and uses `pay_if_absent`. The tests also check that forcing `pay` first fails. The core suite runs without LangGraph and skips the graph-dependent tests.
 
 ## Let an OpenAI Agents SDK agent choose the next tool
 
